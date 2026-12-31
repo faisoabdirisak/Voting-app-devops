@@ -1,0 +1,21 @@
+
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: redis
+  namespace: voting-app
+  labels:
+    app: redis
+    project: voting-app
+    tier: data
+
+spec:
+  containers:
+    - name: redis
+      image: redis:7-alpine
+      imagePullPolicy: IfNotPresent
+      ports:
+        - name: redis
+          containerPort: 6379
+          protocol: TCP
