@@ -21,4 +21,4 @@ COPY app/vote/ .
 EXPOSE 80
 
 # 7. Start Flask Application with Gunicorn
-CMD ["gunicorn", "--bind", "0.0.0.0:80", "app:app"]
+CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${VOTE_PORT:-80} app:app"]
