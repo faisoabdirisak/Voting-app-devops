@@ -38,3 +38,16 @@ Thumbs.db
 # Database backups
 /backups/
 *.dump
+
+# Database backups
+/backups/
+*.dump
+
+# Kubernetes private secrets
+/kubernetes/secrets/*
+!/kubernetes/secrets/*.example.yaml
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
