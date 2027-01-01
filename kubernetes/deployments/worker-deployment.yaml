@@ -1,0 +1,35 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: worker
+  namespace: voting-app
+  labels:
+    app: worker
+    project: voting-app
+    tier: backend
+
+spec:
+  replicas: 1
+
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: worker
+      project: voting-app
+
+  template:
+    metadata:
+      labels:
+        app: worker
+        project: voting-app
+        tier: backend
+
+    spec:
+      containers:
+        - name: worker
+          image: faiso/voting-app-worker:v1
+          imagePullPolicy: IfNotPresent
