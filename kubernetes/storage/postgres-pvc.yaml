@@ -1,0 +1,21 @@
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: postgres-pvc
+  namespace: voting-app
+  labels:
+    app: postgres
+    project: voting-app
+    tier: data
+
+spec:
+  accessModes:
+    - ReadWriteOnce
+
+  volumeMode: Filesystem
+
+  resources:
+    requests:
+      storage: 2Gi

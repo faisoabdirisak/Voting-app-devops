@@ -34,3 +34,7 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.swp
+
+# Database backups
+/backups/
+*.dump
