@@ -900,6 +900,7 @@ implement encryption at rest and appropriate access controls.
 ### Configuration Documentation
 
 - [Configuration and Secrets Management](docs/kubernetes/configuration-management.md)
+- [PostgreSQL Credential Rotation](docs/kubernetes/credential-rotation.md)
 
 ---
 
