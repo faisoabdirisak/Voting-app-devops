@@ -1,0 +1,37 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: vote
+  namespace: voting-app
+  labels:
+    app: vote
+    project: voting-app
+    tier: frontend
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: vote
+      project: voting-app
+
+  template:
+    metadata:
+      labels:
+        app: vote
+        project: voting-app
+        tier: frontend
+
+    spec:
+      containers:
+        - name: vote
+          image: faiso/voting-app-vote:v1
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
