@@ -99,6 +99,35 @@ kubectl exec deployment/postgres \
 
 echo "[PASS] PostgreSQL query successful"
 
+
+# ------------------------------------------
+# Validate Kubernetes health probe configuration
+# ------------------------------------------
+
+for service in postgres redis vote result worker; do
+
+    for probe in startupProbe readinessProbe livenessProbe; do
+
+        probe_config=$(
+            kubectl get deployment "$service" \
+              -n voting-app \
+              -o "jsonpath={.spec.template.spec.containers[0].${probe}}"
+        ) || exit 1
+
+        if [[ -z "$probe_config" ]]; then
+            echo "[FAIL] $service missing $probe"
+            exit 1
+        fi
+
+        echo "[PASS] $service has $probe"
+
+    done
+
+done
+
+echo "[PASS] All required health probes configured"
+
+
 echo "========================================"
 echo "Infrastructure validation successful"
 echo "========================================"

@@ -1206,6 +1206,24 @@ Additional documentation will cover:
 - Infrastructure validation
 - Kubernetes troubleshooting
 
+
+### Kubernetes Health Monitoring
+
+- Startup, readiness, and liveness probes.
+- HTTP health endpoints for Python and Node.js.
+- Background processing heartbeat for .NET.
+- Redis and PostgreSQL native health checks.
+- Dependency-aware application readiness.
+- Automated container recovery.
+- Controlled failure simulation.
+- Automated infrastructure validation.
+- Versioned v3 container images.
+
+### Documentation
+
+- [Kubernetes Health Monitoring](docs/kubernetes/health-probes.md)
+
+
 ### Automation and CI/CD Documentation
 
 Documentation will be expanded as Jenkins, GitHub Actions,

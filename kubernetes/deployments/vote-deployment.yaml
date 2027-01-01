@@ -1,3 +1,4 @@
+
 apiVersion: apps/v1
 kind: Deployment
 
@@ -11,6 +12,12 @@ metadata:
 
 spec:
   replicas: 1
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
 
   selector:
     matchLabels:
@@ -27,11 +34,13 @@ spec:
     spec:
       containers:
         - name: vote
-          image: faiso/voting-app-vote:v2
+          image: faiso/voting-app-vote:v3.1
           imagePullPolicy: IfNotPresent
 
           ports:
-            - containerPort: 80
+            - name: http
+              containerPort: 80
+              protocol: TCP
 
           env:
             - name: APP_ENV
@@ -63,3 +72,27 @@ spec:
                 configMapKeyRef:
                   name: voting-app-config
                   key: VOTE_PORT
+
+          startupProbe:
+            httpGet:
+              path: /health/startup
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 24
+
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3

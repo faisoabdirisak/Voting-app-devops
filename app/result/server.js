@@ -171,6 +171,45 @@ app.get("/", function (req, res) {
 });
 
 
+// ------------------------------------------
+// Kubernetes Health Endpoints
+// ------------------------------------------
+
+app.get("/health/startup", (req, res) => {
+    res.status(200).json({
+        service: "result",
+        status: "started"
+    });
+});
+
+
+app.get("/health/live", (req, res) => {
+    res.status(200).json({
+        service: "result",
+        status: "alive"
+    });
+});
+
+
+app.get("/health/ready", async (req, res) => {
+    try {
+        await pool.query("SELECT 1 FROM votes LIMIT 1");
+
+        res.status(200).json({
+            service: "result",
+            status: "ready",
+            database: "available"
+        });
+
+    } catch (error) {
+        res.status(503).json({
+            service: "result",
+            status: "not_ready",
+            database: "unavailable"
+        });
+    }
+});
+
 // Start HTTP server
 server.listen(port, "0.0.0.0", function () {
 

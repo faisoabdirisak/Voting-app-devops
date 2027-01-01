@@ -4,7 +4,7 @@ name: voting-app
 services:
 
   vote:
-    image: faiso/voting-app-vote:v2
+    image: faiso/voting-app-vote:v3.1
 
     ports:
       - "8082:80"
@@ -29,8 +29,7 @@ services:
 
 
   worker:
-    image: faiso/voting-app-worker:v2
-
+    image: faiso/voting-app-worker:v3
     environment:
       APP_ENV: ${APP_ENV}
 
@@ -66,7 +65,7 @@ services:
 
 
   result:
-    image: faiso/voting-app-result:v2
+    image: faiso/voting-app-result:v3
 
     ports:
       - "8083:4000"

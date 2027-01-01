@@ -1,5 +1,4 @@
-
-from flask import Flask, render_template, request, make_response, g
+from flask import Flask, render_template, request, make_response, g, jsonify
 from redis import Redis
 import os
 import socket
@@ -101,6 +100,54 @@ def hello():
     )
 
     return resp
+
+
+# ------------------------------------------
+# Kubernetes Health Endpoints
+# ------------------------------------------
+
+@app.route("/health/startup", methods=["GET"])
+def startup_health():
+    return jsonify({
+        "service": "vote",
+        "status": "started"
+    }), 200
+
+
+@app.route("/health/live", methods=["GET"])
+def liveness_health():
+    return jsonify({
+        "service": "vote",
+        "status": "alive"
+    }), 200
+
+
+@app.route("/health/ready", methods=["GET"])
+def readiness_health():
+    try:
+        with Redis(
+            host=REDIS_HOST,
+            port=REDIS_PORT,
+            db=REDIS_DB,
+            socket_connect_timeout=1,
+            socket_timeout=1
+        ) as health_redis:
+
+            if health_redis.ping():
+                return jsonify({
+                    "service": "vote",
+                    "status": "ready",
+                    "redis": "available"
+                }), 200
+
+    except RedisError:
+        pass
+
+    return jsonify({
+        "service": "vote",
+        "status": "not_ready",
+        "redis": "unavailable"
+    }), 503
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ services:
       context: .
       dockerfile: docker/vote.Dockerfile
 
-    image: voting-app-vote:v2
+    image: voting-app-vote:v3.1
 
     ports:
       - "8082:80"
@@ -36,10 +36,11 @@ services:
       context: .
       dockerfile: docker/worker.Dockerfile
 
-    image: voting-app-worker:v2
+    image: voting-app-worker:v3
 
     environment:
       APP_ENV: ${APP_ENV}
+      WORKER_HEALTH_PORT: ${WORKER_HEALTH_PORT:-8080}
 
       REDIS_HOST: ${REDIS_HOST}
       REDIS_PORT: ${REDIS_PORT}
@@ -50,6 +51,9 @@ services:
       DB_NAME: ${DB_NAME}
       DB_USER: ${DB_USER:?DB_USER is required}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+
+    ports:
+      - "127.0.0.1:8084:8080"
 
     depends_on:
       - redis
@@ -77,7 +81,7 @@ services:
       context: .
       dockerfile: docker/result.Dockerfile
 
-    image: voting-app-result:v2
+    image: voting-app-result:v3
 
     ports:
       - "8083:4000"
@@ -100,3 +104,4 @@ services:
 
 volumes:
   postgres_data:
+

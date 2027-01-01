@@ -31,8 +31,13 @@ spec:
     spec:
       containers:
         - name: worker
-          image: faiso/voting-app-worker:v2
+          image: faiso/voting-app-worker:v3
           imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
 
           env:
             - name: APP_ENV
@@ -40,6 +45,12 @@ spec:
                 configMapKeyRef:
                   name: voting-app-config
                   key: APP_ENV
+
+            - name: WORKER_HEALTH_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: voting-app-config
+                  key: WORKER_HEALTH_PORT
 
             - name: REDIS_HOST
               valueFrom:
@@ -88,3 +99,27 @@ spec:
                 secretKeyRef:
                   name: postgres-secret
                   key: DB_PASSWORD
+
+          startupProbe:
+            httpGet:
+              path: /health/startup
+              port: health
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: health
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: health
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
