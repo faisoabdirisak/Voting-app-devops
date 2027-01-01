@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+backups/
+kubernetes/secrets/
+**/node_modules/
+**/__pycache__/
+**/bin/
+**/obj/

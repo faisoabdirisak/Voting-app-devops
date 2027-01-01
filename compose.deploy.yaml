@@ -1,42 +1,91 @@
+
 name: voting-app
 
 services:
+
   vote:
-    image: ${DOCKERHUB_USERNAME}/voting-app-vote:v1
+    image: faiso/voting-app-vote:v2
+
     ports:
       - "8082:80"
+
+    environment:
+      APP_ENV: ${APP_ENV}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_DB: ${REDIS_DB}
+      VOTE_PORT: ${VOTE_PORT}
+
     depends_on:
       - redis
+
     restart: unless-stopped
+
 
   redis:
     image: redis:7-alpine
+
     restart: unless-stopped
 
+
   worker:
-    image: ${DOCKERHUB_USERNAME}/voting-app-worker:v1
+    image: faiso/voting-app-worker:v2
+
+    environment:
+      APP_ENV: ${APP_ENV}
+
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_DB: ${REDIS_DB}
+
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER:?DB_USER is required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+
     depends_on:
       - redis
       - db
+
     restart: unless-stopped
+
 
   db:
     image: postgres:17
+
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: postgres
+      POSTGRES_USER: ${DB_USER:?DB_USER is required}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      POSTGRES_DB: ${DB_NAME}
+
     volumes:
       - postgres_data:/var/lib/postgresql/data
+
     restart: unless-stopped
 
+
   result:
-    image: ${DOCKERHUB_USERNAME}/voting-app-result:v1
+    image: faiso/voting-app-result:v2
+
     ports:
       - "8083:4000"
+
+    environment:
+      APP_ENV: ${APP_ENV}
+      RESULT_PORT: ${RESULT_PORT}
+
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER:?DB_USER is required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+
     depends_on:
       - db
+
     restart: unless-stopped
+
 
 volumes:
   postgres_data:

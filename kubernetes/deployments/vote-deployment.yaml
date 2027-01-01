@@ -1,4 +1,3 @@
-
 apiVersion: apps/v1
 kind: Deployment
 
@@ -28,10 +27,39 @@ spec:
     spec:
       containers:
         - name: vote
-          image: faiso/voting-app-vote:v1
+          image: faiso/voting-app-vote:v2
           imagePullPolicy: IfNotPresent
 
           ports:
-            - name: http
-              containerPort: 80
-              protocol: TCP
+            - containerPort: 80
+
+          env:
+            - name: APP_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: voting-app-config
+                  key: APP_ENV
+
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: voting-app-config
+                  key: REDIS_HOST
+
+            - name: REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: voting-app-config
+                  key: REDIS_PORT
+
+            - name: REDIS_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: voting-app-config
+                  key: REDIS_DB
+
+            - name: VOTE_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: voting-app-config
+                  key: VOTE_PORT

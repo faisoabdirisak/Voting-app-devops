@@ -1,79 +1,180 @@
-var express = require('express'),
-    async = require('async'),
-    { Pool } = require('pg'),
-    cookieParser = require('cookie-parser'),
-    app = express(),
-    server = require('http').Server(app),
-    io = require('socket.io')(server);
 
-var port = process.env.PORT || 4000;
+const express = require("express");
+const async = require("async");
+const { Pool } = require("pg");
+const cookieParser = require("cookie-parser");
+const path = require("path");
 
-io.on('connection', function (socket) {
+const app = express();
+const server = require("http").Server(app);
+const io = require("socket.io")(server);
 
-  socket.emit('message', { text : 'Welcome!' });
 
-  socket.on('subscribe', function (data) {
+// Validate required environment variables
+function requiredEnv(name) {
+  const value = process.env[name];
+
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+
+  return value;
+}
+
+
+// Application configuration
+const appEnv = process.env.APP_ENV || "development";
+
+const port = Number(
+  process.env.RESULT_PORT || process.env.PORT || 4000
+);
+
+
+// PostgreSQL configuration
+const pool = new Pool({
+  host: requiredEnv("DB_HOST"),
+  port: Number(process.env.DB_PORT || 5432),
+  database: requiredEnv("DB_NAME"),
+  user: requiredEnv("DB_USER"),
+  password: requiredEnv("DB_PASSWORD")
+});
+
+
+// Handle unexpected errors from idle database clients
+pool.on("error", function (err) {
+  console.error("Unexpected database pool error:", err.message);
+});
+
+
+// Socket.IO connections
+io.on("connection", function (socket) {
+
+  socket.emit("message", {
+    text: "Welcome!"
+  });
+
+  socket.on("subscribe", function (data) {
     socket.join(data.channel);
   });
+
 });
 
-var pool = new Pool({
-  connectionString: 'postgres://postgres:postgres@db/postgres'
-});
 
+// Verify database connectivity
 async.retry(
-  {times: 1000, interval: 1000},
-  function(callback) {
-    pool.connect(function(err, client, done) {
+  { times: 1000, interval: 1000 },
+
+  function (callback) {
+
+    pool.query("SELECT 1", function (err) {
+
       if (err) {
         console.error("Waiting for db");
       }
-      callback(err, client);
+
+      callback(err);
+
     });
+
   },
-  function(err, client) {
+
+  function (err) {
+
     if (err) {
-      return console.error("Giving up");
+      console.error("Unable to connect to database");
+      process.exit(1);
     }
+
     console.log("Connected to db");
-    getVotes(client);
+
+    getVotes();
+
   }
 );
 
-function getVotes(client) {
-  client.query('SELECT vote, COUNT(id) AS count FROM votes GROUP BY vote', [], function(err, result) {
-    if (err) {
-      console.error("Error performing query: " + err);
-    } else {
-      var votes = collectVotesFromResult(result);
-      io.sockets.emit("scores", JSON.stringify(votes));
-    }
 
-    setTimeout(function() {getVotes(client) }, 1000);
-  });
+// Retrieve voting results
+function getVotes() {
+
+  pool.query(
+    "SELECT vote, COUNT(id) AS count FROM votes GROUP BY vote",
+    [],
+    function (err, result) {
+
+      if (err) {
+
+        console.error("Error performing query:", err.message);
+
+      } else {
+
+        const votes = collectVotesFromResult(result);
+
+        io.sockets.emit(
+          "scores",
+          JSON.stringify(votes)
+        );
+
+      }
+
+      setTimeout(getVotes, 1000);
+
+    }
+  );
+
 }
 
+
+// Convert database results into voting totals
 function collectVotesFromResult(result) {
-  var votes = {a: 0, b: 0};
+
+  const votes = {
+    a: 0,
+    b: 0
+  };
 
   result.rows.forEach(function (row) {
-    votes[row.vote] = parseInt(row.count);
+
+    if (row.vote === "a" || row.vote === "b") {
+      votes[row.vote] = parseInt(row.count, 10);
+    }
+
   });
 
   return votes;
+
 }
 
+
+// Express middleware
 app.use(cookieParser());
-app.use(express.urlencoded());
-app.use(express.static(__dirname + '/views'));
 
-app.get('/', function (req, res) {
-  res.sendFile(path.resolve(__dirname + '/views/index.html'));
+app.use(
+  express.urlencoded({
+    extended: false
+  })
+);
+
+app.use(
+  express.static(
+    path.join(__dirname, "views")
+  )
+);
+
+
+// Application endpoint
+app.get("/", function (req, res) {
+
+  res.sendFile(
+    path.join(__dirname, "views", "index.html")
+  );
+
 });
 
-server.listen(port, function () {
-  var port = server.address().port;
-  console.log('App running on port ' + port);
+
+// Start HTTP server
+server.listen(port, "0.0.0.0", function () {
+
+  console.log(`Environment: ${appEnv}`);
+  console.log(`App running on port ${port}`);
+
 });
-
-

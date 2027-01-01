@@ -31,5 +31,60 @@ spec:
     spec:
       containers:
         - name: worker
-          image: faiso/voting-app-worker:v1
+          image: faiso/voting-app-worker:v2
           imagePullPolicy: IfNotPresent
+
+          env:
+            - name: APP_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: voting-app-config
+                  key: APP_ENV
+
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: voting-app-config
+                  key: REDIS_HOST
+
+            - name: REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: voting-app-config
+                  key: REDIS_PORT
+
+            - name: REDIS_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: voting-app-config
+                  key: REDIS_DB
+
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: voting-app-config
+                  key: DB_HOST
+
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: voting-app-config
+                  key: DB_PORT
+
+            - name: DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: voting-app-config
+                  key: DB_NAME
+
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: DB_USER
+
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: DB_PASSWORD
